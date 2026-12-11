@@ -18,7 +18,7 @@ if (applyForm) {
   const sigWrap = document.getElementById("sig-wrap");
   const sigHint = document.getElementById("sig-hint");
   const ctx = canvas.getContext("2d");
-  const INK = "#1e3a8a";
+  const INK = "#244477";
   let drawing = false;
   let hasSignature = false;
   let last = null;
@@ -160,7 +160,7 @@ if (applyForm) {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: "pt", format: "letter" });
     const PW = 612, PH = 792, M = 54;
-    const navy = [30, 58, 138], gold = [245, 185, 33], gray = [90, 98, 115], ink = [31, 38, 51];
+    const navy = [36, 68, 119], gold = [108, 155, 207], gray = [90, 98, 115], ink = [31, 38, 51];
     let y = 0;
 
     const header = () => {

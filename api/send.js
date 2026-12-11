@@ -51,8 +51,8 @@ function buildHtml(title, fields, attachmentNames) {
     .map(
       ([label, value]) => `
       <tr>
-        <td style="padding:8px 12px;border-bottom:1px solid #e5eaf5;color:#55627a;font-size:13px;width:38%;vertical-align:top">${escapeHtml(label)}</td>
-        <td style="padding:8px 12px;border-bottom:1px solid #e5eaf5;color:#1e293b;font-size:14px;white-space:pre-wrap">${escapeHtml(value || "-")}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #e7f0f8;color:#55627a;font-size:13px;width:38%;vertical-align:top">${escapeHtml(label)}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #e7f0f8;color:#1e293b;font-size:14px;white-space:pre-wrap">${escapeHtml(value || "-")}</td>
       </tr>`
     )
     .join("");
@@ -61,7 +61,7 @@ function buildHtml(title, fields, attachmentNames) {
     : "";
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto">
-    <div style="background:#1e3a8a;color:#fff;padding:18px 20px;border-bottom:4px solid #f5b921">
+    <div style="background:#244477;color:#fff;padding:18px 20px;border-bottom:4px solid #6c9bcf">
       <div style="font-size:18px;font-weight:bold">${escapeHtml(title)}</div>
       <div style="font-size:12px;opacity:.85;margin-top:4px">Sent from the website contact form</div>
     </div>
