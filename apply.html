@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply | Haven Home Care</title>
+  <meta name="description" content="Apply to join the Haven Home Care team.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo" aria-label="Haven Home Care home">
+        <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true">
+          <path d="M17 3 3 14v17h10v-9h8v9h10V14L17 3z" fill="currentColor"/>
+          <path d="M17 26s-5-3.2-5-6.4c0-1.6 1.2-2.8 2.7-2.8 1 0 1.8.5 2.3 1.3.5-.8 1.3-1.3 2.3-1.3 1.5 0 2.7 1.2 2.7 2.8 0 3.2-5 6.4-5 6.4z" fill="#fff"/>
+        </svg>
+        <span>Haven <span class="accent">Home Care</span></span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="careers.html" aria-current="page">Careers (Join Us)</a>
+        <a href="training.html">Training</a>
+        <a href="faq.html">FAQ</a>
+        <a href="about.html">About Us</a>
+        <button type="button" class="nav-cta" data-open-modal="get-started-modal">Get Started</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-banner">
+      <div class="container narrow">
+        <p class="eyebrow">Careers · Apply here</p>
+        <h1>Employment Application</h1>
+        <p class="lead">Thank you for your interest in joining our team. Fields marked <span class="req">*</span> are required. It takes about 10 minutes.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <form id="apply-form" class="apply-form" novalidate>
+
+          <fieldset>
+            <legend>Personal information</legend>
+            <div class="grid-3">
+              <div class="field">
+                <label for="first_name">First name <span class="req">*</span></label>
+                <input id="first_name" name="first_name" type="text" autocomplete="given-name" required>
+              </div>
+              <div class="field">
+                <label for="middle_name">Middle name</label>
+                <input id="middle_name" name="middle_name" type="text" autocomplete="additional-name">
+              </div>
+              <div class="field">
+                <label for="last_name">Last name <span class="req">*</span></label>
+                <input id="last_name" name="last_name" type="text" autocomplete="family-name" required>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label for="dob">Date of birth <span class="req">*</span></label>
+                <input id="dob" name="dob" type="date" autocomplete="bday" required>
+              </div>
+              <div class="field">
+                <label for="email">Email <span class="req">*</span></label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+              </div>
+              <div class="field">
+                <label for="phone">Phone number <span class="req">*</span></label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Address</legend>
+            <div class="field">
+              <label for="address1">Address line 1 <span class="req">*</span></label>
+              <input id="address1" name="address1" type="text" autocomplete="address-line1" required>
+            </div>
+            <div class="field">
+              <label for="address2">Address line 2</label>
+              <input id="address2" name="address2" type="text" autocomplete="address-line2" placeholder="Apartment, suite, unit (optional)">
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label for="city">City <span class="req">*</span></label>
+                <input id="city" name="city" type="text" autocomplete="address-level2" required>
+              </div>
+              <div class="field">
+                <label for="state">State <span class="req">*</span></label>
+                <select id="state" name="state" autocomplete="address-level1" required>
+                  <option value="">Select a state</option>
+                  <option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>DC</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="zip">Zip code <span class="req">*</span></label>
+                <input id="zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" pattern="\d{5}(-\d{4})?" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Position</legend>
+            <div class="grid-2">
+              <div class="field">
+                <label for="position">Position applying for <span class="req">*</span></label>
+                <select id="position" name="position" required>
+                  <option value="">Select a position</option>
+                  <option>Home Care Provider (Shared Living)</option>
+                  <option>Respite Provider</option>
+                  <option>Community Participation Staff</option>
+                  <option>Nurse (LPN / RN)</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="start_date">Available start date <span class="req">*</span></label>
+                <input id="start_date" name="start_date" type="date" required>
+              </div>
+            </div>
+            <div class="field">
+              <span class="label-like"><label>Hours looking for <span class="req">*</span></label></span>
+              <div class="radio-row" id="hours-group">
+                <label><input type="radio" name="hours" value="Full time" required> Full time</label>
+                <label><input type="radio" name="hours" value="Part time"> Part time</label>
+                <label><input type="radio" name="hours" value="Either"> Either</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Education</legend>
+            <div class="grid-2">
+              <div class="field">
+                <label for="education_level">Highest level completed <span class="req">*</span></label>
+                <select id="education_level" name="education_level" required>
+                  <option value="">Select one</option>
+                  <option>High school diploma / GED</option>
+                  <option>Some college</option>
+                  <option>Associate degree</option>
+                  <option>Bachelor's degree</option>
+                  <option>Master's degree or higher</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="school">School / institution</label>
+                <input id="school" name="school" type="text">
+              </div>
+            </div>
+            <div class="field">
+              <label for="certifications">Certifications and licenses</label>
+              <textarea id="certifications" name="certifications" rows="3" placeholder="For example: CPR / First Aid, LNA, LPN, RN, medication administration"></textarea>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Resume</legend>
+            <div class="field">
+              <label for="resume">Upload your resume</label>
+              <input id="resume" name="resume" type="file" accept=".pdf,.doc,.docx">
+              <p class="field-hint">PDF or Word document, up to 5 MB.</p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Signature</legend>
+            <label class="consent" id="certify-wrap">
+              <input type="checkbox" id="certify" name="certify" required>
+              <span>I certify that the information in this application is true and complete. I understand that false or missing information may disqualify me from employment, and I authorize Haven Home Care to verify it, including through background checks. <span class="req">*</span></span>
+            </label>
+            <div class="field">
+              <label for="sig-pad">E-signature <span class="req">*</span></label>
+              <div class="sig-wrap" id="sig-wrap">
+                <canvas id="sig-pad" class="sig-pad" aria-label="Signature pad: draw your signature with your mouse or finger"></canvas>
+                <span class="sig-line" aria-hidden="true"></span>
+                <span class="sig-hint" id="sig-hint">Sign here with your mouse or finger</span>
+              </div>
+              <div class="sig-actions">
+                <span class="field-hint">Your signature is added to your application PDF.</span>
+                <button type="button" class="link-btn" id="sig-clear">Clear signature</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="signed_name">Full legal name <span class="req">*</span></label>
+                <input id="signed_name" name="signed_name" type="text" autocomplete="name" required>
+              </div>
+              <div class="field">
+                <label for="sign_date">Date <span class="req">*</span></label>
+                <input id="sign_date" name="sign_date" type="date" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="apply-actions">
+            <button type="submit" class="btn btn-primary" id="apply-submit">Submit application</button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo" aria-label="Haven Home Care home">
+        <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true">
+          <path d="M17 3 3 14v17h10v-9h8v9h10V14L17 3z" fill="currentColor"/>
+          <path d="M17 26s-5-3.2-5-6.4c0-1.6 1.2-2.8 2.7-2.8 1 0 1.8.5 2.3 1.3.5-.8 1.3-1.3 2.3-1.3 1.5 0 2.7 1.2 2.7 2.8 0 3.2-5 6.4-5 6.4z" fill="#fff"/>
+        </svg>
+        <span>Haven <span class="accent">Home Care</span></span>
+      </a>
+        <p class="motto">“Caring support that feels like home.”</p>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <ul>
+          <li>Phone: <a href="tel:+15555550123">(555) 555-0123</a></li>
+          <li>Email: <a href="mailto:hello@example.com">hello@example.com</a></li>
+          <li>123 Main Street, Suite 100<br>Your City, ST 00000</li>
+          <li>Monday to Friday, 9 am to 5 pm</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Find us</h3>
+        <p>Follow along for news, stories and job openings.</p>
+        <div class="social">
+          <!-- Replace with your Instagram profile URL -->
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Haven Home Care on Instagram">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span id="year"></span> Haven Home Care. All rights reserved.</p>
+      <nav aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="careers.html">Careers (Join Us)</a>
+        <a href="training.html">Training</a>
+        <a href="faq.html">FAQ</a>
+        <a href="about.html">About Us</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="js/apply.js"></script>
+</body>
+</html>
