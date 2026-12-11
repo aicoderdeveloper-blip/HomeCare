@@ -28,7 +28,7 @@ const GET_STARTED_MODAL = `
     </div>
     <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
   </div>
-  <form class="contact-form" novalidate data-success="Thank you! A member of our team will contact you within one business day.">
+  <form class="contact-form" novalidate data-form-type="get-started" data-success="Thank you! A member of our team will contact you within one business day.">
     <div class="field">
       <label for="gs-name">Your name</label>
       <input id="gs-name" name="name" type="text" autocomplete="name" required>
@@ -105,11 +105,26 @@ document.querySelectorAll("dialog.modal").forEach((dialog) => {
 });
 
 // ---------- Contact-style forms ----------
-// Front-end validation only: connect each form to a form service or backend to receive messages.
+// Each form is emailed through the Vercel function in api/send.js (see EMAIL-SETUP.md).
+const SEND_URL = "/api/send";
+
+function labelFor(form, field) {
+  const label = form.querySelector(`label[for="${field.id}"]`);
+  return (label ? label.textContent : field.name).replace(/\s*\(optional\)\s*/i, "").trim();
+}
+
 document.querySelectorAll(".contact-form").forEach((form) => {
   const status = form.querySelector(".form-status");
+  const button = form.querySelector('button[type="submit"]');
+  const buttonText = button.textContent;
 
-  form.addEventListener("submit", (e) => {
+  // Spam trap: hidden from people, bots tend to fill it in
+  form.insertAdjacentHTML(
+    "beforeend",
+    '<div class="hp-field" aria-hidden="true"><label>Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>'
+  );
+
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     let valid = true;
 
@@ -125,8 +140,33 @@ document.querySelectorAll(".contact-form").forEach((form) => {
       return;
     }
 
-    status.textContent = form.dataset.success || "Thank you! We'll be in touch soon.";
-    status.className = "form-status success";
-    form.reset();
+    const fields = [...form.querySelectorAll("input[id], select[id], textarea[id]")].map((f) => [labelFor(form, f), f.value.trim()]);
+    const email = form.querySelector('input[type="email"]');
+
+    button.disabled = true;
+    button.textContent = "Sending…";
+    status.textContent = "";
+    try {
+      const res = await fetch(SEND_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: form.dataset.formType || "contact",
+          fields,
+          replyTo: email ? email.value.trim() : "",
+          website: form.elements.website.value,
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      status.textContent = form.dataset.success || "Thank you! We'll be in touch soon.";
+      status.className = "form-status success";
+      form.reset();
+    } catch (err) {
+      status.textContent = "Sorry, your message couldn't be sent. Please try again, or call us at (555) 555-0123.";
+      status.className = "form-status error";
+    } finally {
+      button.disabled = false;
+      button.textContent = buttonText;
+    }
   });
 });

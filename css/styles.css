@@ -402,6 +402,9 @@ dialog.modal::backdrop { background: rgba(30, 58, 138, 0.6); }
 .form-status.info { color: var(--green-700); }
 .btn[disabled] { opacity: 0.6; cursor: wait; }
 
+/* Spam-trap field: kept off screen, not display:none, so bots still see it */
+.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
 /* ---------- Footer extras ---------- */
 .footer-brand .logo { margin-bottom: 1rem; }
 .motto { font-family: var(--font-head); font-style: italic; font-size: 1.35rem; color: var(--green-900); line-height: 1.4; }

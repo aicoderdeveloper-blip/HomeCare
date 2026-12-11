@@ -2,13 +2,11 @@
 
 const APPLY_CONFIG = {
   orgName: "Haven Home Care",
-  // Where finished applications are sent. The PDF goes as "application_pdf" and the resume
-  // (if any) as "resume", in a multipart/form-data POST. Point this at your form service or
-  // backend (for example a Formspree form that accepts files, or a small serverless function
-  // that emails the PDF to your organization).
-  // While it is empty, the PDF is downloaded in the browser instead, so the form can be tested.
-  submitUrl: "",
-  maxResumeBytes: 5 * 1024 * 1024,
+  // The Vercel function (api/send.js) that emails the application PDF and resume via Resend.
+  submitUrl: "/api/send",
+  // Vercel limits a request to about 4.5 MB, and attachments grow by a third when encoded,
+  // so resumes are capped at 3 MB.
+  maxResumeBytes: 3 * 1024 * 1024,
 };
 
 const applyForm = document.getElementById("apply-form");
@@ -130,7 +128,7 @@ if (applyForm) {
       firstBad.focus({ preventScroll: true });
       firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-    if (!resumeOk) return "Your resume is larger than 5 MB. Please upload a smaller file.";
+    if (!resumeOk) return "Your resume is larger than 3 MB. Please upload a smaller file.";
     if (!hasSignature && firstBad === canvas) return "Please sign the application.";
     return firstBad ? "Please complete the highlighted fields." : null;
   }
@@ -249,6 +247,15 @@ if (applyForm) {
   }
 
   // ---------- Submit ----------
+  function arrayBufferToBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(binary);
+  }
+
   const setStatus = (text, kind) => {
     status.textContent = text;
     status.className = `form-status ${kind}`;
@@ -268,25 +275,35 @@ if (applyForm) {
     const safe = (s) => s.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "");
     const filename = `Application_${safe(data.last)}_${safe(data.first)}_${new Date().toISOString().slice(0, 10)}.pdf`;
 
-    if (!APPLY_CONFIG.submitUrl) {
-      doc.save(filename);
-      setStatus("Application complete. Online sending isn't connected yet, so a PDF copy was downloaded for testing.", "info");
-      return;
-    }
-
     submitBtn.disabled = true;
     submitBtn.textContent = "Sending…";
+    setStatus("Sending your application…", "info");
     try {
-      const body = new FormData();
-      body.append("application_pdf", doc.output("blob"), filename);
+      const attachments = [{ filename, content: arrayBufferToBase64(doc.output("arraybuffer")) }];
       const resume = document.getElementById("resume").files[0];
-      if (resume) body.append("resume", resume, resume.name);
-      body.append("applicant_name", [data.first, data.middle, data.last].filter(Boolean).join(" "));
-      body.append("email", data.email);
-      body.append("phone", data.phone);
-      body.append("position", data.position);
+      if (resume) attachments.push({ filename: resume.name, content: arrayBufferToBase64(await resume.arrayBuffer()) });
 
-      const res = await fetch(APPLY_CONFIG.submitUrl, { method: "POST", body, headers: { Accept: "application/json" } });
+      const fields = [
+        ["First name", data.first], ["Middle name", data.middle], ["Last name", data.last],
+        ["Position", data.position], ["Hours", data.hours], ["Available start date", data.startDate],
+        ["Email", data.email], ["Phone", data.phone], ["Date of birth", data.dob],
+        ["Address", [data.address1, data.address2, `${data.city}, ${data.state} ${data.zip}`].filter(Boolean).join("\n")],
+        ["Education", [data.educationLevel, data.school].filter(Boolean).join(", ")],
+        ["Certifications and licenses", data.certifications],
+        ["Resume", data.resumeName], ["Signed", `${data.signedName}, ${data.signDate}`],
+      ];
+
+      const res = await fetch(APPLY_CONFIG.submitUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "application",
+          fields,
+          replyTo: data.email,
+          attachments,
+          website: applyForm.elements.website?.value || "",
+        }),
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       applyForm.reset();

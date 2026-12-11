@@ -171,7 +171,7 @@
             <div class="field">
               <label for="resume">Upload your resume</label>
               <input id="resume" name="resume" type="file" accept=".pdf,.doc,.docx">
-              <p class="field-hint">PDF or Word document, up to 5 MB.</p>
+              <p class="field-hint">PDF or Word document, up to 3 MB.</p>
             </div>
           </fieldset>
 
@@ -204,6 +204,12 @@
               </div>
             </div>
           </fieldset>
+
+          <!-- Spam trap: hidden from people, bots tend to fill it in -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="website">Leave this empty</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
 
           <div class="apply-actions">
             <button type="submit" class="btn btn-primary" id="apply-submit">Submit application</button>
