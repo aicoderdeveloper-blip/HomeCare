@@ -322,10 +322,9 @@ h1 .accent, h2 .accent {
 .site-nav .nav-cta:hover { background: var(--accent); }
 
 /* ---------- Page banner (inner pages) ---------- */
-.page-banner { background: var(--green-900); color: #c9dbee; padding: 4.5rem 0 4rem; text-align: center; }
-.page-banner h1 { color: #fff; }
-.page-banner .eyebrow { color: var(--sky-light); }
-.page-banner .lead { color: #c9dbee; margin: 0 auto; }
+.page-banner { background: linear-gradient(180deg, var(--sage) 0%, #f3f8fc 100%); color: var(--muted); padding: 4.5rem 0 4rem; text-align: center; }
+.page-banner h1 { color: var(--green-900); }
+.page-banner .lead { color: var(--muted); margin: 0 auto; }
 .page-banner .hero-actions { justify-content: center; }
 
 /* ---------- Service rows (alternating photo / text) ---------- */
