@@ -10,6 +10,11 @@
 //
 // The browser sends JSON: { type, fields: [[label, value], ...], replyTo, attachments: [{ filename, content(base64) }] }
 
+// Training requests for a calendar session are also booked into Google Calendar through the booking
+// script (BOOKING_SCRIPT_URL + BOOKING_SECRET, see BOOKINGS-SETUP.md). The browser then also sends
+// session: { id, startMs } for the chosen session.
+const { scriptSettings, callScript } = require("./_bookings");
+
 const FORM_TYPES = {
   application: { title: "Employment application", allowAttachments: true },
   "get-started": { title: "Get Started enquiry", allowAttachments: false },
@@ -125,6 +130,54 @@ module.exports = async function handler(req, res) {
   }
 
   const replyTo = clean(body.replyTo, 254);
+
+  // ----- Training: book the place in Google Calendar first -----
+  let booked = false;
+  const session = body.session;
+  if (body.type === "training" && session && typeof session.id === "string" && Number.isFinite(Number(session.startMs))) {
+    if (!scriptSettings()) {
+      fields.push(["Calendar", "Not added – the booking script isn't connected. Please add this person by hand."]);
+    } else {
+      const get = (...labels) => (fields.find(([l]) => labels.includes(l.toLowerCase())) || [])[1] || "";
+      try {
+        const result = await callScript("book", {
+          id: clean(session.id, 300),
+          startMs: Number(session.startMs),
+          name: get("your name", "name"),
+          email: replyTo,
+          phone: get("phone"),
+          org: get("organization", "organisation", "company"),
+          people: parseInt(get("number of people"), 10) || 1,
+        });
+        if (result.code === "full") {
+          return res.status(409).json({
+            ok: false,
+            code: "full",
+            error:
+              result.spotsLeft > 0
+                ? `Sorry, only ${result.spotsLeft} ${result.spotsLeft === 1 ? "place is" : "places are"} left in that session. Please lower the number of people or pick another time.`
+                : "Sorry, that session has just filled up. Please pick another time.",
+          });
+        }
+        if (result.code === "gone") {
+          return res.status(409).json({
+            ok: false,
+            code: "gone",
+            error: "Sorry, that session was changed or removed. Please pick a time again.",
+          });
+        }
+        if (result.ok) {
+          booked = true;
+          const of = result.capacity ? ` of ${result.capacity} places` : "";
+          fields.push(["Calendar", `Added to Google Calendar – now ${result.booked} booked${of}`]);
+        }
+      } catch (err) {
+        console.error("send: booking script failed:", err.message);
+        fields.push(["Calendar", "Not added automatically (the calendar couldn't be reached). Please add this person by hand."]);
+      }
+    }
+  }
+
   const payload = {
     from: MAIL_FROM || "Website <onboarding@resend.dev>",
     to: MAIL_TO.split(",").map((s) => s.trim()).filter(Boolean),
@@ -143,11 +196,14 @@ module.exports = async function handler(req, res) {
     });
     if (!r.ok) {
       console.error("send: Resend error", r.status, await r.text());
+      // The place is already saved in the calendar with their details, so don't ask them to send it again
+      if (booked) return res.status(200).json({ ok: true, booked });
       return res.status(502).json({ ok: false, error: "Email service error" });
     }
-    return res.status(200).json({ ok: true });
+    return res.status(200).json({ ok: true, booked });
   } catch (err) {
     console.error("send: request failed", err);
+    if (booked) return res.status(200).json({ ok: true, booked });
     return res.status(502).json({ ok: false, error: "Email service unreachable" });
   }
 };

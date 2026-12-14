@@ -8,6 +8,13 @@
 // Each calendar event = one session: title = training name, location = place.
 // Repeating events, deleted occurrences and edited single occurrences are supported.
 
+//
+// With the booking script connected (BOOKING_SCRIPT_URL + BOOKING_SECRET, see BOOKINGS-SETUP.md) the sessions
+// are read through the script instead, so each one also says how many people are booked and how many places
+// it has. If the script can't be reached, the iCal address above is used as a backup (without the numbers).
+
+const { scriptSettings, callScript } = require("./_bookings");
+
 const HORIZON_DAYS = 365; // how far ahead to show sessions
 const MAX_SESSIONS = 500;
 
@@ -16,6 +23,20 @@ module.exports = async (req, res) => {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "Method not allowed" });
   }
+
+  let scriptReason = "";
+  if (scriptSettings()) {
+    try {
+      const data = await callScript("sessions");
+      const sessions = scriptToSessions(data.sessions || []);
+      // Short cache: booking numbers should stay close to live
+      res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=60");
+      return res.status(200).json({ configured: true, bookings: true, sessions });
+    } catch (err) {
+      scriptReason = err.message;
+      console.error("sessions: booking script failed, using the iCal address instead:", scriptReason);
+    }
+  }
   // Forgive common copy-paste slips: spaces, quotes, webcal:// instead of https://
   const url = (process.env.GOOGLE_CALENDAR_ICS_URL || "")
     .trim()
@@ -23,6 +44,9 @@ module.exports = async (req, res) => {
     .trim()
     .replace(/^webcals?:\/\//i, "https://");
   if (!url) {
+    if (scriptReason) {
+      return res.status(502).json({ configured: true, error: "Could not load the training calendar", reason: scriptReason });
+    }
     // Not connected yet: the page falls back to the list in js/training.js
     return res.status(200).json({ configured: false, sessions: [] });
   }
@@ -73,6 +97,38 @@ module.exports = async (req, res) => {
     return fail(`The calendar file could not be read (${err.message}).`);
   }
 };
+
+// ---------- Sessions from the booking script ----------
+
+// The script adds "(3 booked)", "(7/10 booked)" or "(FULL · 10/10 booked)" to event titles
+const BOOKED_SUFFIX = /\s*\((?:FULL · )?\d+(?:\/\d+)? booked\)\s*$/i;
+
+function clockText(hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
+function scriptToSessions(list) {
+  return list
+    .filter((s) => s && s.training && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s.start || ""))
+    .map((s) => {
+      const capacity = Number.isFinite(s.capacity) && s.capacity > 0 ? s.capacity : null;
+      const booked = Math.max(0, Number(s.booked) || 0);
+      return {
+        training: String(s.training).replace(BOOKED_SUFFIX, ""),
+        date: s.start.slice(0, 10),
+        time: s.allDay ? "All day" : `${clockText(s.start.slice(11))} – ${clockText(String(s.end || s.start).slice(11))}`,
+        place: s.place || "",
+        id: String(s.id),
+        startMs: Number(s.startMs),
+        booked,
+        capacity,
+        spotsLeft: capacity === null ? null : Math.max(0, capacity - booked),
+      };
+    })
+    .sort((a, b) => a.startMs - b.startMs)
+    .slice(0, MAX_SESSIONS);
+}
 
 // ---------- iCal parsing ----------
 
@@ -245,7 +301,7 @@ function icsToSessions(ics, tz, now) {
   const occurrences = [];
   const pushOccurrence = (e, startInfo) => {
     const s = startInfo.date;
-    const title = unescapeText((e.props.SUMMARY || {}).value || "");
+    const title = unescapeText((e.props.SUMMARY || {}).value || "").replace(BOOKED_SUFFIX, "");
     if (!title || ((e.props.STATUS || {}).value || "").toUpperCase() === "CANCELLED") return;
     const endInfo = parseIcsDate(e.props.DTEND, tz);
     const baseStart = parseIcsDate(e.props.DTSTART, tz);
@@ -293,3 +349,4 @@ function icsToSessions(ics, tz, now) {
 }
 
 module.exports.icsToSessions = icsToSessions;
+module.exports.scriptToSessions = scriptToSessions;

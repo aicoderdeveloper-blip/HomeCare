@@ -155,15 +155,28 @@ document.querySelectorAll(".contact-form").forEach((form) => {
           fields,
           replyTo: email ? email.value.trim() : "",
           website: form.elements.website.value,
+          // Training pop-up: which calendar session to book (set by training.js)
+          session: form.dataset.session ? JSON.parse(form.dataset.session) : undefined,
         }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        const err = new Error(`HTTP ${res.status}`);
+        if (data.code) err.detail = data; // e.g. the session filled up
+        throw err;
+      }
+      const data = await res.json().catch(() => ({}));
       status.textContent = form.dataset.success || "Thank you! We'll be in touch soon.";
       status.className = "form-status success";
+      form.dispatchEvent(new CustomEvent("form-sent", { detail: data }));
       form.reset();
     } catch (err) {
-      status.textContent = "Sorry, your message couldn't be sent. Please try again, or call us at (555) 555-0123.";
+      status.textContent =
+        err.detail && err.detail.error
+          ? err.detail.error
+          : "Sorry, your message couldn't be sent. Please try again, or call us at (555) 555-0123.";
       status.className = "form-status error";
+      if (err.detail) form.dispatchEvent(new CustomEvent("form-refused", { detail: err.detail }));
     } finally {
       button.disabled = false;
       button.textContent = buttonText;

@@ -536,4 +536,10 @@ button.cal-day.is-selected { background: var(--green-900); border-color: var(--g
 .slot-times-title { font-weight: 600; font-size: 0.88rem; color: var(--green-900); margin: 0 0 0.5rem; }
 .slot-times .slot-body strong { min-width: 0; }
 .slot-empty[hidden] { display: none; }
+.slot-count { flex-basis: 100%; font-size: 0.82rem; font-weight: 600; color: var(--accent); }
+.slot-count.is-full { color: #a23b3b; }
+.slot.is-full { opacity: 0.6; cursor: not-allowed; background: #f6f8fb; }
+.slot.is-full:hover { border-color: #cbdcec; }
+button.cal-day.is-full { border-style: dashed; background: #f6f8fb; color: var(--muted); }
+button.cal-day.is-full.is-selected { background: var(--muted); border-color: var(--muted); color: #fff; }
 @media (max-width: 640px) { .cal-day { width: 34px; height: 34px; font-size: 0.86rem; } .cal { padding: 0.7rem 0.5rem 0.5rem; } }

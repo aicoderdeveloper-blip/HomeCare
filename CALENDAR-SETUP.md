@@ -68,3 +68,7 @@ address was copied incompletely, or it was reset in Google Calendar (copy the ne
 - Bookings are not counted against seats; each request arrives by email and the client confirms it.
 - Until the calendar is connected, the website uses the backup list at the top of `js/training.js`
   (empty by default, so every training shows "Suggest a date").
+
+---
+
+**Next:** to record bookings in the calendar and show "places left" on the website, follow `BOOKINGS-SETUP.md`.

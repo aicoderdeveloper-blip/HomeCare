@@ -3,6 +3,8 @@
 
    Where the sessions come from:
    1. The client's Google Calendar, read by api/sessions.js (see CALENDAR-SETUP.md). This is the normal way.
+      With the booking script connected (BOOKINGS-SETUP.md) each session also has booked/capacity numbers,
+      and sending the form books the place in the calendar.
    2. If the calendar isn't connected yet, the backup list below is used instead.
 
    ===== BACKUP LIST (only used when Google Calendar is not connected) =====
@@ -81,6 +83,13 @@ const TRAININGS = [
   const isoOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
   const firstOfMonth = (date) => new Date(date.getFullYear(), date.getMonth(), 1);
 
+  const isFull = (s) => s.spotsLeft === 0;
+  function bookingText(s) {
+    if (typeof s.booked !== "number") return "";
+    if (s.capacity) return isFull(s) ? "Full" : `${s.spotsLeft} of ${s.capacity} places left`;
+    return s.booked ? `${s.booked} booked` : "Be the first to book";
+  }
+
   let sessions = [];
   let viewMonth = firstOfMonth(today);
   let selectedDate = null;
@@ -97,12 +106,13 @@ const TRAININGS = [
     for (let d = 1; d <= daysInMonth; d++) {
       const iso = isoOf(y, m, d);
       if (available.has(iso)) {
+        const allFull = sessions.filter((s) => s.date === iso).every(isFull);
         const btn = el("button", {
           type: "button",
-          class: "cal-day has-session" + (iso === selectedDate ? " is-selected" : ""),
+          class: "cal-day has-session" + (allFull ? " is-full" : "") + (iso === selectedDate ? " is-selected" : ""),
           "data-date": iso,
           "aria-pressed": String(iso === selectedDate),
-          "aria-label": `${dateText(iso)}, sessions available`,
+          "aria-label": `${dateText(iso)}, ${allFull ? "fully booked" : "sessions available"}`,
         }, String(d));
         calGrid.append(btn);
       } else {
@@ -124,14 +134,28 @@ const TRAININGS = [
     if (!todays.length) return;
     timesTitle.textContent = `Times on ${dateText(selectedDate)}`;
     todays.forEach((s) => {
-      const label = el("label", { class: "slot" });
-      const input = el("input", { type: "radio", name: "slot_choice", value: `${dateText(s.date)} · ${s.time} · ${s.place}` });
+      const full = isFull(s);
+      const label = el("label", { class: "slot" + (full ? " is-full" : "") });
+      const input = el("input", {
+        type: "radio",
+        name: "slot_choice",
+        value: [dateText(s.date), s.time, s.place].filter(Boolean).join(" · "),
+      });
+      if (s.id) {
+        input.dataset.id = s.id;
+        input.dataset.startMs = String(s.startMs);
+      }
+      if (s.capacity) input.dataset.spotsLeft = String(s.spotsLeft);
+      input.disabled = full;
       const body = el("span", { class: "slot-body" });
       body.append(el("strong", {}, s.time), el("span", { class: "slot-place" }, s.place));
+      const note = bookingText(s);
+      if (note) body.append(el("span", { class: "slot-count" + (full ? " is-full" : "") }, note));
       label.append(input, body);
       list.append(label);
     });
-    if (todays.length === 1) list.querySelector("input").checked = true;
+    const open = list.querySelectorAll("input:not(:disabled)");
+    if (open.length === 1 && todays.length === 1) open[0].checked = true;
   }
 
   function renderSlots() {
@@ -209,6 +233,14 @@ const TRAININGS = [
       return;
     }
     const preferred = form.querySelector("#t-date").value;
+    const people = form.querySelector("#t-people");
+    people.removeAttribute("max");
+    if (chosen.dataset.id) {
+      form.dataset.session = JSON.stringify({ id: chosen.dataset.id, startMs: Number(chosen.dataset.startMs) });
+      if (chosen.dataset.spotsLeft) people.max = chosen.dataset.spotsLeft;
+    } else {
+      delete form.dataset.session;
+    }
     if (chosen.value === OTHER) {
       slotField.value = preferred ? `None of the listed dates – prefers ${dateText(preferred)}` : "None of the listed dates – please suggest one";
     } else {
@@ -216,7 +248,8 @@ const TRAININGS = [
       slotField.value = chosen.value;
     }
     form.querySelector("#t-summary-training").textContent = select.value;
-    form.querySelector("#t-summary-slot").textContent = chosen.value === OTHER ? "We'll contact you to find a time" : chosen.value;
+    const left = chosen.dataset.spotsLeft ? ` (${chosen.dataset.spotsLeft} ${chosen.dataset.spotsLeft === "1" ? "place" : "places"} left)` : "";
+    form.querySelector("#t-summary-slot").textContent = chosen.value === OTHER ? "We'll contact you to find a time" : chosen.value + left;
     showStep(2);
   });
 
@@ -237,17 +270,45 @@ const TRAININGS = [
   });
 
   // After a successful send main.js resets the form; rebuild the slots for next time
-  form.addEventListener("reset", () => setTimeout(renderSlots));
+  form.addEventListener("reset", () => {
+    delete form.dataset.session;
+    setTimeout(renderSlots);
+  });
+
+  // Booked: say so, and refresh the numbers
+  form.addEventListener("form-sent", (e) => {
+    if (e.detail && e.detail.booked) {
+      const status = form.querySelector(".form-status");
+      status.textContent = "Thank you! Your place is booked. We'll email you a confirmation with the details.";
+    }
+    loadSessions(true);
+  });
+
+  // The session filled up (or changed) while they were typing: back to step 1 with fresh dates
+  form.addEventListener("form-refused", async (e) => {
+    const code = e.detail && e.detail.code;
+    if (code !== "full" && code !== "gone") return;
+    const message = e.detail.error;
+    const training = select.value;
+    await loadSessions(true);
+    select.value = training;
+    renderSlots();
+    showStep(1);
+    stepError.textContent = message;
+    const status = form.querySelector(".form-status");
+    status.textContent = "";
+    status.className = "form-status";
+  });
 
   // Load the sessions from Google Calendar (through api/sessions.js)
-  async function loadSessions() {
+  async function loadSessions(fresh = false) {
     try {
-      const res = await fetch("/api/sessions", { headers: { Accept: "application/json" } });
+      const res = await fetch(fresh ? `/api/sessions?fresh=${Date.now()}` : "/api/sessions", { headers: { Accept: "application/json" } });
       const data = res.ok ? await res.json() : null;
       if (data && data.configured && Array.isArray(data.sessions)) {
         allSessions = data.sessions;
         // A training in the calendar that isn't in the drop-down yet gets added (before "Something else")
-        const known = new Set(TRAININGS.map(norm));
+        const known = new Set([...select.options].map((o) => norm(o.value)));
         const extra = [...new Set(data.sessions.map((s) => s.training))].filter((t) => !known.has(norm(t)));
         extra.forEach((t) => {
           known.add(norm(t));
@@ -257,8 +318,9 @@ const TRAININGS = [
     } catch (err) {
       // Offline, or the page was opened as a file: keep the backup list
     }
+    const firstLoad = loading;
     loading = false;
-    if (!dialog.open || !selectedDate) renderSlots();
+    if (firstLoad ? !dialog.open || !selectedDate : !dialog.open) renderSlots();
   }
 
   renderSlots();
