@@ -91,8 +91,10 @@ module.exports = async (req, res) => {
       return fail("The address didn't return a calendar file. Use the 'Secret address in iCal format' (ends in basic.ics).");
     }
     const sessions = icsToSessions(ics, tz, new Date());
-    res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
-    return res.status(200).json({ configured: true, sessions });
+    // Say why booking numbers are missing (never includes the address or password)
+    const bookingsProblem = scriptReason || "BOOKING_SCRIPT_URL and BOOKING_SECRET are not both set in Vercel (or the site wasn't redeployed after adding them)";
+    res.setHeader("Cache-Control", scriptReason ? "s-maxage=30" : "s-maxage=300, stale-while-revalidate=600");
+    return res.status(200).json({ configured: true, bookings: false, bookingsProblem, sessions });
   } catch (err) {
     return fail(`The calendar file could not be read (${err.message}).`);
   }
