@@ -1,26 +1,15 @@
-/* Request training pop-up: step 1 picks a training and a time slot, step 2 collects contact details.
+/* Request training pop-up: step 1 picks a training, a date on the calendar and a time; step 2 collects contact details.
    The form is sent by main.js (same as the other forms), so the chosen slot arrives in the client's email.
 
-   ===== EDIT THE TRAINING SESSIONS HERE =====
-   One line per session (add several lines with the same date for several times that day). Dates are YYYY-MM-DD, times are as you want them shown.
-   Sessions whose date has passed are hidden automatically. */
-const TRAINING_SESSIONS = [
-  { training: "CPR & First Aid",             date: "2027-01-12", time: "9:00 AM – 1:00 PM",  place: "Our office" },
-  { training: "CPR & First Aid",             date: "2027-01-12", time: "2:00 PM – 6:00 PM",  place: "Our office" },
-  { training: "CPR & First Aid",             date: "2027-01-23", time: "10:00 AM – 2:00 PM", place: "Our office" },
-  { training: "CPR & First Aid",             date: "2027-02-09", time: "5:30 PM – 9:30 PM",  place: "Our office" },
-  { training: "Medication Administration",   date: "2027-01-14", time: "9:00 AM – 3:00 PM",  place: "Our office" },
-  { training: "Medication Administration",   date: "2027-02-04", time: "9:00 AM – 3:00 PM",  place: "Our office" },
-  { training: "Person-Centered Support",     date: "2027-01-19", time: "10:00 AM – 12:00 PM", place: "Online (Zoom)" },
-  { training: "Person-Centered Support",     date: "2027-01-19", time: "6:00 PM – 8:00 PM",  place: "Online (Zoom)" },
-  { training: "Person-Centered Support",     date: "2027-02-16", time: "6:00 PM – 8:00 PM",  place: "Online (Zoom)" },
-  { training: "Health, Safety & Reporting",  date: "2027-01-21", time: "1:00 PM – 4:00 PM",  place: "Our office" },
-  { training: "Health, Safety & Reporting",  date: "2027-02-11", time: "1:00 PM – 4:00 PM",  place: "Online (Zoom)" },
-  { training: "Behavior Support Strategies", date: "2027-01-27", time: "9:30 AM – 12:30 PM", place: "Our office" },
-  { training: "Behavior Support Strategies", date: "2027-02-24", time: "9:30 AM – 12:30 PM", place: "Our office" },
-  { training: "Documentation & Privacy",     date: "2027-01-28", time: "2:00 PM – 4:00 PM",  place: "Online (Zoom)" },
-  { training: "Documentation & Privacy",     date: "2027-02-25", time: "2:00 PM – 4:00 PM",  place: "Online (Zoom)" },
-];
+   Where the sessions come from:
+   1. The client's Google Calendar, read by api/sessions.js (see CALENDAR-SETUP.md). This is the normal way.
+   2. If the calendar isn't connected yet, the backup list below is used instead.
+
+   ===== BACKUP LIST (only used when Google Calendar is not connected) =====
+   One line per session; several lines with the same date give several times that day. Dates are YYYY-MM-DD.
+   Example:
+   { training: "CPR & First Aid", date: "2027-01-12", time: "9:00 AM – 1:00 PM", place: "Our office" }, */
+const TRAINING_SESSIONS = [];
 
 // Trainings shown in the drop-down, in this order
 const TRAININGS = [
@@ -56,8 +45,14 @@ const TRAININGS = [
   const dateText = (iso) =>
     parseDate(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 
+  // Calendar titles are matched forgivingly: "cpr and first aid" = "CPR & First Aid"
+  const norm = (t) => String(t).toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+
+  let allSessions = TRAINING_SESSIONS;
+  let loading = true;
+
   const upcoming = (training) =>
-    TRAINING_SESSIONS.filter((s) => s.training === training && parseDate(s.date) >= today).sort((a, b) =>
+    allSessions.filter((s) => norm(s.training) === norm(training) && parseDate(s.date) >= today).sort((a, b) =>
       a.date.localeCompare(b.date)
     );
 
@@ -140,6 +135,15 @@ const TRAININGS = [
   }
 
   function renderSlots() {
+    if (loading) {
+      sessions = [];
+      selectedDate = null;
+      cal.hidden = true;
+      timesBox.hidden = true;
+      emptyMsg.hidden = false;
+      emptyMsg.textContent = "Loading available dates…";
+      return;
+    }
     sessions = upcoming(select.value);
     selectedDate = null;
     viewMonth = sessions.length ? firstOfMonth(parseDate(sessions[0].date)) : firstOfMonth(today);
@@ -235,5 +239,28 @@ const TRAININGS = [
   // After a successful send main.js resets the form; rebuild the slots for next time
   form.addEventListener("reset", () => setTimeout(renderSlots));
 
+  // Load the sessions from Google Calendar (through api/sessions.js)
+  async function loadSessions() {
+    try {
+      const res = await fetch("/api/sessions", { headers: { Accept: "application/json" } });
+      const data = res.ok ? await res.json() : null;
+      if (data && data.configured && Array.isArray(data.sessions)) {
+        allSessions = data.sessions;
+        // A training in the calendar that isn't in the drop-down yet gets added (before "Something else")
+        const known = new Set(TRAININGS.map(norm));
+        const extra = [...new Set(data.sessions.map((s) => s.training))].filter((t) => !known.has(norm(t)));
+        extra.forEach((t) => {
+          known.add(norm(t));
+          select.add(new Option(t, t), select.options[select.options.length - 1]);
+        });
+      }
+    } catch (err) {
+      // Offline, or the page was opened as a file: keep the backup list
+    }
+    loading = false;
+    if (!dialog.open || !selectedDate) renderSlots();
+  }
+
   renderSlots();
+  loadSessions();
 })();
