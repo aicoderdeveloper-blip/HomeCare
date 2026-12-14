@@ -36,8 +36,25 @@ async function callScript(action, data = {}) {
   try {
     json = JSON.parse(text);
   } catch {
+    // Name the page Google sent (its title and host only: no addresses, keys or passwords)
+    let host = "";
+    try {
+      host = new URL(r.url).hostname;
+    } catch {}
+    const title = ((text.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || "").trim().slice(0, 100);
+    const error = (text.match(/(Script function not found[^<]*|Exception:[^<]{0,150}|TypeError:[^<]{0,150}|ReferenceError:[^<]{0,150})/i) || [])[1];
+    let hint = 'check the deployment is a Web app with "Who has access: Anyone"';
+    if (/accounts\.google\.com/i.test(host) || /sign in/i.test(title)) {
+      hint = 'Google asked for a sign-in: set "Who has access" to "Anyone" (not "Anyone with Google account"), then Deploy a New version';
+    } else if (error && /^Script function not found/i.test(error)) {
+      hint = "the deployed version has no code: paste the script, Save, then Deploy → Manage deployments → New version";
+    } else if (error) {
+      hint = "the script stopped with this error: run testSetup in the editor to see it";
+    }
     throw new Error(
-      `booking script answered ${r.status} with a web page instead of data: check the deployment is a Web app with "Who has access: Anyone"`
+      `booking script answered ${r.status} from ${host || "unknown host"} with a web page${title ? ` titled "${title}"` : ""}${
+        error ? ` saying "${error.trim()}"` : ""
+      } instead of data: ${hint}`
     );
   }
   if (!json.ok && (json.code === "auth" || json.code === "setup" || json.code === "error" || json.code === "bad")) {
