@@ -16,25 +16,61 @@ module.exports = async (req, res) => {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "Method not allowed" });
   }
-  const url = process.env.GOOGLE_CALENDAR_ICS_URL;
+  // Forgive common copy-paste slips: spaces, quotes, webcal:// instead of https://
+  const url = (process.env.GOOGLE_CALENDAR_ICS_URL || "")
+    .trim()
+    .replace(/^["']+|["']+$/g, "")
+    .trim()
+    .replace(/^webcals?:\/\//i, "https://");
   if (!url) {
     // Not connected yet: the page falls back to the list in js/training.js
     return res.status(200).json({ configured: false, sessions: [] });
   }
   const tz = process.env.BUSINESS_TIMEZONE || "America/New_York";
 
+  // The reasons below never include the address itself (it is a secret)
+  const fail = (reason) => {
+    console.error("sessions: could not read calendar:", reason);
+    return res.status(502).json({ configured: true, error: "Could not load the training calendar", reason });
+  };
+
+  if (!/^https:\/\//i.test(url)) {
+    return fail("GOOGLE_CALENDAR_ICS_URL is not a web address. Copy the 'Secret address in iCal format' again.");
+  }
+  if (!/\.ics(\?|$)/i.test(url)) {
+    return fail(
+      "GOOGLE_CALENDAR_ICS_URL does not end in .ics. It looks like a different link was copied: use the 'Secret address in iCal format' under Integrate calendar."
+    );
+  }
+  if (/calendar\.google\.com/i.test(url) && !/\/private-[^/]+\//i.test(url) && /\/public\//i.test(url)) {
+    return fail(
+      "This is the calendar's PUBLIC address, which only works if the calendar is public. Copy the 'Secret address in iCal format' instead."
+    );
+  }
+
+  let response;
   try {
-    const response = await fetch(url, { headers: { Accept: "text/calendar" } });
-    if (!response.ok) throw new Error(`calendar responded ${response.status}`);
+    response = await fetch(url, { headers: { Accept: "text/calendar" }, redirect: "follow" });
+  } catch (err) {
+    return fail(`The calendar address could not be reached (${err.message}).`);
+  }
+  if (response.status === 404 || response.status === 403 || response.status === 401) {
+    return fail(
+      `Google answered ${response.status}: the address is wrong, incomplete, or was reset. Copy the 'Secret address in iCal format' again and paste it into Vercel, then redeploy.`
+    );
+  }
+  if (!response.ok) return fail(`The calendar server answered ${response.status}. Try again in a few minutes.`);
+
+  try {
     const ics = await response.text();
-    if (!ics.includes("BEGIN:VCALENDAR")) throw new Error("not an iCal file");
+    if (!ics.includes("BEGIN:VCALENDAR")) {
+      return fail("The address didn't return a calendar file. Use the 'Secret address in iCal format' (ends in basic.ics).");
+    }
     const sessions = icsToSessions(ics, tz, new Date());
     res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
     return res.status(200).json({ configured: true, sessions });
   } catch (err) {
-    // Never log the URL: it is a secret
-    console.error("sessions: could not read calendar:", err.message);
-    return res.status(502).json({ configured: true, error: "Could not load the training calendar" });
+    return fail(`The calendar file could not be read (${err.message}).`);
   }
 };
 
