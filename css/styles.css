@@ -469,3 +469,71 @@ dialog.modal::backdrop { background: rgba(36, 68, 119, 0.6); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* ---------- Training booking pop-up ---------- */
+.steps { list-style: none; display: flex; gap: 0.5rem; padding: 0; margin: 0 0 1.4rem; counter-reset: step; }
+.steps li {
+  flex: 1; font-size: 0.8rem; font-weight: 600; color: var(--muted);
+  padding-top: 0.55rem; border-top: 3px solid var(--sage-dark); counter-increment: step;
+}
+.steps li::before { content: counter(step) ". "; }
+.steps li.is-current { color: var(--green-900); border-top-color: var(--gold); }
+.slot-picker { border: 0; padding: 0; margin: 0 0 1.1rem; }
+.slot-picker legend { font-weight: 600; font-size: 0.88rem; color: var(--green-900); margin-bottom: 0.5rem; padding: 0; }
+.slot-list { display: grid; gap: 0.55rem; max-height: 290px; overflow-y: auto; padding: 2px; }
+.slot {
+  display: flex; align-items: center; gap: 0.8rem; cursor: pointer;
+  border: 1.5px solid #cbdcec; border-radius: 8px; padding: 0.7rem 0.9rem; background: #fff;
+  transition: border-color 0.15s, background 0.15s;
+}
+.slot:hover { border-color: var(--gold); }
+.slot:has(input:checked) { border-color: var(--green-900); background: var(--sage); }
+.slot input { accent-color: var(--green-900); width: auto; margin: 0; flex-shrink: 0; }
+.slot-body { display: flex; flex-wrap: wrap; gap: 0.15rem 0.8rem; font-size: 0.92rem; color: var(--text); }
+.slot-body strong { color: var(--green-900); min-width: 9.5rem; }
+.slot-place { color: var(--muted); }
+.slot-other .slot-body { color: var(--muted); }
+.slot-empty { margin: 0 0 0.3rem; color: var(--muted); font-size: 0.92rem; }
+.step-error { color: #b8452e; font-size: 0.9rem; margin: 0 0 0.8rem; min-height: 0; }
+.step-error:empty { display: none; }
+.slot-summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  background: var(--sage); border-radius: 8px; padding: 0.8rem 1rem; margin-bottom: 1.2rem; font-size: 0.92rem;
+}
+.slot-summary strong { display: block; color: var(--green-900); }
+.slot-summary span { color: var(--muted); }
+.card-book { margin-top: 1rem; }
+
+/* Calendar in the training pop-up */
+.cal { border: 1.5px solid #cbdcec; border-radius: 10px; padding: 0.9rem 0.9rem 0.6rem; background: #fff; margin-bottom: 1rem; }
+.cal[hidden] { display: none; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+.cal-head strong { font-family: var(--font-head); font-size: 1.3rem; font-weight: 500; color: var(--green-900); }
+.cal-nav {
+  width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #cbdcec; background: #fff;
+  color: var(--green-900); font-size: 1.3rem; line-height: 1; cursor: pointer; display: grid; place-items: center;
+}
+.cal-nav:hover:not(:disabled) { background: var(--sage); }
+.cal-nav:disabled { opacity: 0.35; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; text-align: center; }
+.cal-weekday { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding-bottom: 0.3rem; }
+.cal-day {
+  width: 38px; height: 38px; margin: 0 auto; border-radius: 50%;
+  display: grid; place-items: center; font-size: 0.92rem; color: var(--text);
+}
+.cal-day.is-past { color: #b5c2d1; }
+button.cal-day {
+  font: inherit; font-weight: 600; cursor: pointer;
+  border: 2px solid var(--gold); background: var(--sage); color: var(--green-900);
+  transition: background 0.15s, color 0.15s;
+}
+button.cal-day:hover { background: var(--gold); color: #fff; }
+button.cal-day.is-selected { background: var(--green-900); border-color: var(--green-900); color: #fff; }
+.cal-legend { display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; color: var(--muted); margin: 0.6rem 0 0; }
+.cal-key { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gold); background: var(--sage); }
+.slot-times { margin-bottom: 0.8rem; }
+.slot-times[hidden] { display: none; }
+.slot-times-title { font-weight: 600; font-size: 0.88rem; color: var(--green-900); margin: 0 0 0.5rem; }
+.slot-times .slot-body strong { min-width: 0; }
+.slot-empty[hidden] { display: none; }
+@media (max-width: 640px) { .cal-day { width: 34px; height: 34px; font-size: 0.86rem; } .cal { padding: 0.7rem 0.5rem 0.5rem; } }

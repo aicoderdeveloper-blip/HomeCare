@@ -83,36 +83,42 @@
             <h3>CPR &amp; First Aid</h3>
             <p>Respond calmly and correctly in an emergency, from choking and falls to cardiac events.</p>
             <p class="meta">Required · Certification</p>
+            <button type="button" class="btn btn-outline btn-sm card-book" data-open-modal="training-modal" data-training="CPR &amp; First Aid">See times</button>
           </div>
           <div class="info-card">
             <span class="icon-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="7" rx="3.5"/><path d="M12 9v7"/></svg></span>
             <h3>Medication Administration</h3>
             <p>Give medications safely and accurately, keep records and know what to watch for.</p>
             <p class="meta">Required · Taught by our nurses</p>
+            <button type="button" class="btn btn-outline btn-sm card-book" data-open-modal="training-modal" data-training="Medication Administration">See times</button>
           </div>
           <div class="info-card">
             <span class="icon-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg></span>
             <h3>Person-Centered Support</h3>
             <p>Understand each person's goals, rights and choices, and how to support them day to day.</p>
             <p class="meta">Required · Orientation</p>
+            <button type="button" class="btn btn-outline btn-sm card-book" data-open-modal="training-modal" data-training="Person-Centered Support">See times</button>
           </div>
           <div class="info-card">
             <span class="icon-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V7z"/></svg></span>
             <h3>Health, Safety &amp; Reporting</h3>
             <p>Home safety, infection control, incident reporting and recognizing signs of abuse or neglect.</p>
             <p class="meta">Required · Annual refresher</p>
+            <button type="button" class="btn btn-outline btn-sm card-book" data-open-modal="training-modal" data-training="Health, Safety &amp; Reporting">See times</button>
           </div>
           <div class="info-card">
             <span class="icon-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
             <h3>Behavior Support Strategies</h3>
             <p>Positive approaches that prevent challenges, and how to follow a behavior support plan.</p>
             <p class="meta">As needed · Coaching available</p>
+            <button type="button" class="btn btn-outline btn-sm card-book" data-open-modal="training-modal" data-training="Behavior Support Strategies">See times</button>
           </div>
           <div class="info-card">
             <span class="icon-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></span>
             <h3>Documentation &amp; Privacy</h3>
             <p>Writing clear daily notes and keeping personal and health information confidential.</p>
             <p class="meta">Required · Orientation</p>
+            <button type="button" class="btn btn-outline btn-sm card-book" data-open-modal="training-modal" data-training="Documentation &amp; Privacy">See times</button>
           </div>
         </div>
       </div>
@@ -135,59 +141,89 @@
     <div class="modal-head">
       <div>
         <h2 id="training-modal-title">Request training</h2>
-        <p>We'll reply within two business days.</p>
+        <p>Pick a session, then tell us who is coming.</p>
       </div>
       <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
     </div>
-    <form class="contact-form" novalidate data-form-type="training" data-success="Thank you! We'll be in touch about your training request within two business days.">
-      <div class="field-row">
+    <form class="contact-form training-form" novalidate data-form-type="training" data-success="Thank you! We've received your booking request and will email you to confirm your place.">
+      <ol class="steps" aria-label="Booking steps">
+        <li class="is-current">Choose a time</li>
+        <li>Your details</li>
+      </ol>
+
+      <!-- Step 1: training and time slot (sessions are listed in js/training.js) -->
+      <div class="step" data-step="1">
         <div class="field">
-          <label for="t-name">Your name</label>
-          <input id="t-name" name="name" type="text" autocomplete="name" required>
+          <label for="t-training">Training requested</label>
+          <select id="t-training" name="training"></select>
         </div>
-        <div class="field">
-          <label for="t-org">Organization (optional)</label>
-          <input id="t-org" name="organization" type="text" autocomplete="organization">
+        <fieldset class="slot-picker">
+          <legend>Pick a date</legend>
+          <p class="slot-empty" id="slot-empty" hidden></p>
+          <div class="cal" id="cal">
+            <div class="cal-head">
+              <button type="button" class="cal-nav" id="cal-prev" aria-label="Previous month">&#8249;</button>
+              <strong id="cal-title" aria-live="polite"></strong>
+              <button type="button" class="cal-nav" id="cal-next" aria-label="Next month">&#8250;</button>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+            <p class="cal-legend"><span class="cal-key" aria-hidden="true"></span> Circled dates have sessions</p>
+          </div>
+          <div class="slot-times" id="slot-times" hidden>
+            <p class="slot-times-title" id="slot-times-title"></p>
+            <div class="slot-list" id="slot-list"></div>
+          </div>
+          <label class="slot slot-other"><input type="radio" name="slot_choice" value="other"><span class="slot-body" id="slot-other-text">None of these dates work for me</span></label>
+        </fieldset>
+        <div class="field" id="t-date-wrap" hidden>
+          <label for="t-date">Preferred date (optional)</label>
+          <input id="t-date" name="preferred_date" type="date">
         </div>
+        <input type="hidden" id="t-slot" name="Time slot">
+        <p class="step-error" id="t-step-error" role="alert"></p>
+        <button type="button" class="btn btn-primary btn-block" id="t-next">Continue</button>
       </div>
-      <div class="field-row">
-        <div class="field">
-          <label for="t-email">Email</label>
-          <input id="t-email" name="email" type="email" autocomplete="email" required>
+
+      <!-- Step 2: contact details -->
+      <div class="step" data-step="2" hidden>
+        <div class="slot-summary">
+          <div>
+            <strong id="t-summary-training"></strong>
+            <span id="t-summary-slot"></span>
+          </div>
+          <button type="button" class="link-btn" id="t-back">Change</button>
         </div>
-        <div class="field">
-          <label for="t-phone">Phone</label>
-          <input id="t-phone" name="phone" type="tel" autocomplete="tel" required>
+        <div class="field-row">
+          <div class="field">
+            <label for="t-name">Your name</label>
+            <input id="t-name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="t-org">Organization (optional)</label>
+            <input id="t-org" name="organization" type="text" autocomplete="organization">
+          </div>
         </div>
-      </div>
-      <div class="field">
-        <label for="t-training">Training requested</label>
-        <select id="t-training" name="training">
-          <option>CPR &amp; First Aid</option>
-          <option>Medication Administration</option>
-          <option>Person-Centered Support</option>
-          <option>Health, Safety &amp; Reporting</option>
-          <option>Behavior Support Strategies</option>
-          <option>Documentation &amp; Privacy</option>
-          <option>Something else</option>
-        </select>
-      </div>
-      <div class="field-row">
+        <div class="field-row">
+          <div class="field">
+            <label for="t-email">Email</label>
+            <input id="t-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="t-phone">Phone</label>
+            <input id="t-phone" name="phone" type="tel" autocomplete="tel" required>
+          </div>
+        </div>
         <div class="field">
           <label for="t-people">Number of people</label>
           <input id="t-people" name="participants" type="number" min="1" value="1">
         </div>
         <div class="field">
-          <label for="t-date">Preferred date</label>
-          <input id="t-date" name="preferred_date" type="date">
+          <label for="t-message">Anything else we should know? (optional)</label>
+          <textarea id="t-message" name="message" rows="3"></textarea>
         </div>
+        <button type="submit" class="btn btn-primary btn-block">Send booking request</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
       </div>
-      <div class="field">
-        <label for="t-message">Anything else we should know?</label>
-        <textarea id="t-message" name="message" rows="3"></textarea>
-      </div>
-      <button type="submit" class="btn btn-primary btn-block">Send request</button>
-      <p class="form-status" role="status" aria-live="polite"></p>
     </form>
   </dialog>
 
@@ -237,5 +273,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/training.js"></script>
 </body>
 </html>

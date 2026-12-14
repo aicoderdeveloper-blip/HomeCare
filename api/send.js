@@ -40,7 +40,12 @@ function buildSubject(type, fields) {
     case "get-started":
       return `New enquiry: ${name}${get("service of interest") ? ` – ${get("service of interest")}` : ""}`;
     case "training":
-      return `Training request: ${get("training requested") || "training"} – ${name}`;
+    {
+      // Time slot looks like "Tue, Jan 12, 2027 · 9:00 AM – 1:00 PM · Our office"
+      const slot = get("time slot");
+      const when = slot && !slot.startsWith("None") ? ` (${slot.split(" · ")[0]})` : "";
+      return `Training request: ${get("training requested") || "training"}${when} – ${name}`;
+    }
     default:
       return `New message: ${get("subject") ? `${get("subject")} – ` : ""}${name}`;
   }
