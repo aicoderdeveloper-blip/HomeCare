@@ -10,16 +10,16 @@
  * Limit the places on a session by writing a line like "Capacity: 10" in the event's description.
  * To cancel a booking, delete that person's line from the event's description.
  *
- * The website must send the password saved in Project Settings → Script properties as BOOKING_SECRET.
+ * The website must send the password saved in Project Settings -> Script properties as BOOKING_SECRET.
  */
 
 // ===== SETTINGS =====
-var CALENDAR_NAME = "Training sessions"; // the calendar's name, exactly as shown in Google Calendar
+var CALENDAR_NAME = "Training Session"; // the calendar's name, exactly as shown in Google Calendar
 var DAYS_AHEAD = 365;                   // how far ahead the website shows sessions
 // ===== END OF SETTINGS =====
 
 var MARKER = "--- Bookings (added by the website) ---";
-var TITLE_SUFFIX = /\s*\((?:FULL · )?\d+(?:\/\d+)? booked\)\s*$/i;
+var TITLE_SUFFIX = /\s*\((?:FULL \u00B7 )?\d+(?:\/\d+)? booked\)\s*$/i;
 
 function doGet() {
   return ContentService.createTextOutput("The training booking script is running.");
@@ -69,7 +69,7 @@ function readEvent(ev) {
   var parts = splitDescription(ev.getDescription() || "");
   var booked = 0;
   plain(parts.bookings).split("\n").forEach(function (line) {
-    var m = line.match(/^\s*•.*?·\s*(\d+)\s+(?:person|people)\b/i);
+    var m = line.match(/^\s*\u2022.*?\u00B7\s*(\d+)\s+(?:person|people)\b/i);
     if (m) booked += Number(m[1]);
   });
   var cap = plain(parts.own).match(/(?:capacity|places|spaces|spots|max(?:imum)?(?: people)?)\s*[:=-]?\s*(\d+)/i);
@@ -133,9 +133,9 @@ function book(req) {
       return { ok: false, code: "full", spotsLeft: Math.max(0, info.capacity - info.booked), capacity: info.capacity };
     }
 
-    var line = ["• " + name, people + (people === 1 ? " person" : " people"), clean(req.email, 120), clean(req.phone, 40), clean(req.org, 120)]
+    var line = ["\u2022 " + name, people + (people === 1 ? " person" : " people"), clean(req.email, 120), clean(req.phone, 40), clean(req.org, 120)]
       .filter(String)
-      .join(" · ") + " · booked " + Utilities.formatDate(new Date(), cal.getTimeZone(), "MMM d");
+      .join(" \u00B7 ") + " \u00B7 booked " + Utilities.formatDate(new Date(), cal.getTimeZone(), "MMM d");
 
     var raw = ev.getDescription() || "";
     var isHtml = /<br|<\/?(p|div|b|i|a|span|ul|li)\b/i.test(raw);
@@ -149,7 +149,7 @@ function book(req) {
     var booked = info.booked + people;
     var full = info.capacity !== null && booked >= info.capacity;
     var count = info.capacity !== null ? booked + "/" + info.capacity : String(booked);
-    ev.setTitle(info.title + " (" + (full ? "FULL · " : "") + count + " booked)");
+    ev.setTitle(info.title + " (" + (full ? "FULL \u00B7 " : "") + count + " booked)");
 
     return { ok: true, booked: booked, capacity: info.capacity };
   } finally {
@@ -158,10 +158,10 @@ function book(req) {
 }
 
 function clean(v, max) {
-  return String(v || "").replace(/[\r\n•·<>]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+  return String(v || "").replace(/[\r\n\u2022\u00B7<>]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 }
 
-// Run this once from the editor (select "testSetup" → Run) to approve calendar access and check the setup.
+// Run this once from the editor (select "testSetup" -> Run) to approve calendar access and check the setup.
 function testSetup() {
   var cal = getCalendar();
   var list = listSessions().sessions;
@@ -170,6 +170,6 @@ function testSetup() {
     Logger.log(s.start + "  " + s.training + "  booked: " + s.booked + (s.capacity ? " of " + s.capacity : ""));
   });
   if (!PropertiesService.getScriptProperties().getProperty("BOOKING_SECRET")) {
-    Logger.log("Reminder: add BOOKING_SECRET in Project Settings → Script properties.");
+    Logger.log("Reminder: add BOOKING_SECRET in Project Settings -> Script properties.");
   }
 }
