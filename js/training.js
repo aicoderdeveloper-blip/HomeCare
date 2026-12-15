@@ -279,7 +279,7 @@ const TRAININGS = [
   form.addEventListener("form-sent", (e) => {
     if (e.detail && e.detail.booked) {
       const status = form.querySelector(".form-status");
-      status.textContent = "Thank you! Your place is booked. We'll email you a confirmation with the details.";
+      status.textContent = "Your booking was sent successfully and your place is reserved. Someone from our team will reach out to you soon.";
     }
     loadSessions(true);
   });

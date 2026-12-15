@@ -309,7 +309,7 @@ if (applyForm) {
       applyForm.reset();
       clearSignature();
       document.getElementById("sign_date").value = todayISO();
-      setStatus("Thank you for applying! We've received your application and will contact you soon.", "success");
+      setStatus("Your application was sent successfully. Someone from our team will reach out to you soon.", "success");
     } catch (err) {
       setStatus("Sorry, your application couldn't be sent. Please try again, or call us at (555) 555-0123.", "error");
     } finally {

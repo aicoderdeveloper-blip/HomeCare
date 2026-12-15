@@ -28,7 +28,7 @@ const GET_STARTED_MODAL = `
     </div>
     <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
   </div>
-  <form class="contact-form" novalidate data-form-type="get-started" data-success="Thank you! A member of our team will contact you within one business day.">
+  <form class="contact-form" novalidate data-form-type="get-started" data-success="Your message was sent successfully. Someone from our team will reach out to you soon.">
     <div class="field">
       <label for="gs-name">Your name</label>
       <input id="gs-name" name="name" type="text" autocomplete="name" required>
@@ -166,7 +166,7 @@ document.querySelectorAll(".contact-form").forEach((form) => {
         throw err;
       }
       const data = await res.json().catch(() => ({}));
-      status.textContent = form.dataset.success || "Thank you! We'll be in touch soon.";
+      status.textContent = form.dataset.success || "Your message was sent successfully. Someone from our team will reach out to you soon.";
       status.className = "form-status success";
       form.dispatchEvent(new CustomEvent("form-sent", { detail: data }));
       form.reset();

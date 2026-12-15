@@ -253,7 +253,11 @@ h1 .accent, h2 .accent {
 .field .invalid { border-color: #b8452e; }
 .contact-form input[type="file"] { padding: 0.55rem; background: #fff; }
 .form-status { margin: 1rem 0 0; font-weight: 500; text-align: center; min-height: 1.5em; }
-.form-status.success { color: var(--green-700); }
+.form-status.success {
+  color: #1f5f3f; background: #e9f7ef; border: 1px solid #b9e2c9; border-radius: 8px;
+  padding: 0.85rem 1rem; text-align: left; line-height: 1.5;
+}
+.form-status.success::before { content: "\2713"; font-weight: 700; margin-right: 0.45rem; }
 .form-status.error { color: #b8452e; }
 
 /* Dark section (careers apply form) */
