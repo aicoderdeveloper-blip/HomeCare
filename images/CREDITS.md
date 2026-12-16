@@ -9,3 +9,4 @@ Attribution is not required, but appreciated.
 | values.jpg | https://unsplash.com/photos/caregiver-assists-elderly-woman-with-walker-2obyM4zYt3Y |
 | smiles.jpg | https://unsplash.com/photos/caregiver-assisting-elderly-couple-with-coloring-bSXk1lOp8T0 |
 | careers.jpg | https://unsplash.com/photos/caregiver-assisting-elderly-women-with-knitting-activity-D394dKgOjec |
+| lonely.jpg | https://unsplash.com/photos/man-sits-on-chair-near-window-wpfya9XT0Fc (Unsplash License) |

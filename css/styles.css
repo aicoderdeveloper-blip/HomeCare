@@ -547,3 +547,52 @@ button.cal-day.is-selected { background: var(--green-900); border-color: var(--g
 button.cal-day.is-full { border-style: dashed; background: #f6f8fb; color: var(--muted); }
 button.cal-day.is-full.is-selected { background: var(--muted); border-color: var(--muted); color: #fff; }
 @media (max-width: 640px) { .cal-day { width: 34px; height: 34px; font-size: 0.86rem; } .cal { padding: 0.7rem 0.5rem 0.5rem; } }
+
+/* ---------- First-visit intro (js/intro.js) ---------- */
+html.show-intro, html.show-intro body { overflow: hidden; }
+/* Covers the page until the script has built the intro, so the page never flashes first. */
+html.show-intro:not(.intro-ready) body::before {
+  content: ""; position: fixed; inset: 0; z-index: 9999;
+  background: #1b1b1b url("../images/lonely.jpg") center / cover no-repeat;
+}
+.intro {
+  position: fixed; inset: 0; z-index: 9999;
+  perspective: 1400px; overflow: hidden; cursor: pointer;
+  touch-action: none; overscroll-behavior: none;
+}
+.intro.is-breaking { pointer-events: none; }
+.intro-face, .intro-shard { position: absolute; inset: 0; }
+.intro-shard { will-change: transform, opacity; backface-visibility: hidden; }
+.intro-photo {
+  position: absolute; inset: 0;
+  background: #1b1b1b url("../images/lonely.jpg") center / cover no-repeat;
+  filter: grayscale(1) contrast(1.05);
+}
+.intro-photo::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.05) 40%, rgba(0,0,0,0.72));
+}
+.intro-text {
+  position: absolute; left: 0; right: 0; bottom: clamp(2.5rem, 9vh, 6rem);
+  padding: 0 1.5rem; text-align: center; color: #fff;
+}
+.intro-line {
+  font-family: var(--font-head); font-weight: 500;
+  font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.15;
+  margin: 0 0 1.2rem; text-shadow: 0 2px 18px rgba(0,0,0,0.5);
+}
+.intro-enter {
+  font: 500 1rem/1 var(--font-body); color: #fff; cursor: pointer;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.55);
+  border-radius: 999px; padding: 0.85rem 1.5rem;
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.intro-enter span { display: inline-block; margin-left: 0.35rem; animation: intro-bob 1.6s ease-in-out infinite; }
+.intro-enter:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@keyframes intro-bob { 50% { transform: translateY(4px); } }
+.intro-cracks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.intro-cracks path {
+  fill: none; stroke: rgba(255,255,255,0.85); stroke-width: 1.4; stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px rgba(255,255,255,0.6));
+}
+@media (prefers-reduced-motion: reduce) { .intro-enter span { animation: none; } }
