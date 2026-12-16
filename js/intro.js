@@ -1,6 +1,8 @@
 // ---------- First-visit intro: a lonely photo that shatters like glass ----------
-// Shown once per browser, on whichever page the visitor lands on. Add ?intro to any
-// address to see it again. A small script in each page's <head> adds the
+// Shown each time someone arrives from outside the site (a link, bookmark, typed address
+// or new tab), on whichever page they land on. Clicking between the site's own pages
+// doesn't show it again, and neither does reloading the same tab. Add ?intro to any
+// address to see it on demand. A small script in each page's <head> adds the
 // "show-intro" class before the page is drawn, so the page never flashes first.
 (function () {
   const root = document.documentElement;
@@ -34,7 +36,10 @@
   function done() {
     intro.remove();
     root.classList.remove("show-intro", "intro-ready");
-    try { localStorage.setItem(SEEN_KEY, "1"); } catch (e) { /* private mode */ }
+    try {
+      sessionStorage.setItem(SEEN_KEY, "1"); // this tab only, until it is closed
+      localStorage.removeItem(SEEN_KEY); // left over from the old "once ever" version
+    } catch (e) { /* storage blocked */ }
     if (/[?&]intro\b/.test(location.search)) {
       const url = new URL(location.href);
       url.searchParams.delete("intro");

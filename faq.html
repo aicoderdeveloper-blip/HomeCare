@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <script>try{if(!localStorage.getItem("introSeen")||/[?&]intro\b/.test(location.search))document.documentElement.classList.add("show-intro")}catch(e){}</script>
+  <script>try{var r=document.referrer,o=location.origin,inSite=r===o||r.indexOf(o+"/")===0;if(/[?&]intro\b/.test(location.search)||(!inSite&&!sessionStorage.getItem("introSeen")))document.documentElement.classList.add("show-intro")}catch(e){}</script>
   <script src="js/intro.js" defer></script>
 </head>
 <body>
