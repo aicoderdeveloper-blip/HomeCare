@@ -475,13 +475,13 @@ dialog.modal::backdrop { background: rgba(36, 68, 119, 0.6); }
 }
 
 /* ---------- Training booking pop-up ---------- */
-.steps { list-style: none; display: flex; gap: 0.5rem; padding: 0; margin: 0 0 1.4rem; counter-reset: step; }
-.steps li {
+.booking-steps { list-style: none; display: flex; gap: 0.5rem; padding: 0; margin: 0 0 1.4rem; counter-reset: step; }
+.booking-steps li {
   flex: 1; font-size: 0.8rem; font-weight: 600; color: var(--muted);
   padding-top: 0.55rem; border-top: 3px solid var(--sage-dark); counter-increment: step;
 }
-.steps li::before { content: counter(step) ". "; }
-.steps li.is-current { color: var(--green-900); border-top-color: var(--gold); }
+.booking-steps li::before { content: counter(step) ". "; }
+.booking-steps li.is-current { color: var(--green-900); border-top-color: var(--gold); }
 .slot-picker { border: 0; padding: 0; margin: 0 0 1.1rem; }
 .slot-picker legend { font-weight: 600; font-size: 0.88rem; color: var(--green-900); margin-bottom: 0.5rem; padding: 0; }
 .slot-list { display: grid; gap: 0.55rem; max-height: 290px; overflow-y: auto; padding: 2px; }

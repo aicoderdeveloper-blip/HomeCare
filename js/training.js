@@ -35,7 +35,7 @@ const TRAININGS = [
   const slotField = form.querySelector("#t-slot");
   const stepError = form.querySelector("#t-step-error");
   const steps = form.querySelectorAll(".step");
-  const stepLabels = form.querySelectorAll(".steps li");
+  const stepLabels = form.querySelectorAll(".booking-steps li");
   const OTHER = "other";
 
   const parseDate = (iso) => {

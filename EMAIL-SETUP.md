@@ -25,7 +25,7 @@ Vercel → the project → **Settings → Environment Variables**. Add each for 
 |---|---|
 | `RESEND_API_KEY` | the key from step 1 |
 | `MAIL_TO` | the client's Gmail address (the one used to sign up to Resend) |
-| `MAIL_FROM` | `Haven Home Care <onboarding@resend.dev>` |
+| `MAIL_FROM` | `Hope Beyond Care <onboarding@resend.dev>` |
 
 Never put the API key in the code or commit it to GitHub.
 
@@ -45,7 +45,7 @@ Resend's dashboard (**Emails** / **Logs**) also shows every attempt.
 ## Later: when the client has a domain
 
 1. In Resend: **Domains → Add Domain**, then add the DNS records it shows (at the domain registrar, or in Vercel if the domain is bought there). Wait until it shows **Verified**.
-2. In Vercel, change `MAIL_FROM` to e.g. `Haven Home Care <applications@clientdomain.com>`.
+2. In Vercel, change `MAIL_FROM` to e.g. `Hope Beyond Care <applications@clientdomain.com>`.
    `MAIL_TO` can now be any address, or several separated by commas.
 3. Redeploy. No code changes needed.
 

@@ -5,8 +5,8 @@
 //   MAIL_TO         Where submissions are delivered. Several addresses can be comma-separated.
 //                   While MAIL_FROM uses onboarding@resend.dev, this must be the email address
 //                   the Resend account was created with.
-//   MAIL_FROM       Sender, e.g. "Haven Home Care <onboarding@resend.dev>" for now, and later
-//                   "Haven Home Care <applications@yourdomain.com>" once a domain is verified in Resend.
+//   MAIL_FROM       Sender, e.g. "Hope Beyond Care <onboarding@resend.dev>" for now, and later
+//                   "Hope Beyond Care <applications@yourdomain.com>" once a domain is verified in Resend.
 //
 // The browser sends JSON: { type, fields: [[label, value], ...], replyTo, attachments: [{ filename, content(base64) }] }
 

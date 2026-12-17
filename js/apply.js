@@ -1,7 +1,7 @@
 // Employment application: e-signature pad, PDF generation and submission.
 
 const APPLY_CONFIG = {
-  orgName: "Haven Home Care",
+  orgName: "Hope Beyond Care",
   // The Vercel function (api/send.js) that emails the application PDF and resume via Resend.
   submitUrl: "/api/send",
   // Vercel limits a request to about 4.5 MB, and attachments grow by a third when encoded,
